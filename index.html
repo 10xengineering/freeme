@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>freeme</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0b0b12;
+    font-family: system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  /* ---------- animated background ---------- */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: .5;
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  .orb:nth-child(1) { width: 45vmax; height: 45vmax; background: #6d4aff; top: -10%; left: -10%; }
+  .orb:nth-child(2) { width: 38vmax; height: 38vmax; background: #00c2ff; bottom: -12%; right: -8%;
+                      animation-delay: -5s; animation-duration: 18s; }
+  .orb:nth-child(3) { width: 30vmax; height: 30vmax; background: #ff3d81; top: 40%; left: 55%;
+                      animation-delay: -9s; animation-duration: 22s; }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(8vmax, 6vmax) scale(1.15); }
+  }
+
+  .card {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 3rem 4rem;
+  }
+
+  h1 {
+    color: #fff;
+    font-size: clamp(3rem, 10vw, 6.5rem);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    background: linear-gradient(90deg, #fff, #b9a7ff, #fff);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  p {
+    color: rgba(255,255,255,.65);
+    margin-top: .75rem;
+    font-size: 1.05rem;
+  }
+
+  /* ---------- the button ---------- */
+  .press-btn {
+    margin-top: 2.5rem;
+    padding: 1.05rem 3.2rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #7c5cff, #5a35e6);
+    box-shadow:
+      0 6px 0 #3d21a8,              /* hard "depth" edge below */
+      0 12px 25px rgba(0,0,0,.45);  /* soft drop shadow */
+    transform: translateY(0);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+
+  /* pressed state */
+  .press-btn.pressed,
+  .press-btn:active {
+    transform: translateY(6px);    /* sinks down onto its shadow */
+    box-shadow:
+      0 0 0 #3d21a8,
+      0 4px 10px rgba(0,0,0,.4);
+  }
+
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.45);
+    transform: scale(0);
+    animation: ripple .5s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes ripple { to { transform: scale(3.2); opacity: 0; } }
+</style>
+</head>
+<body>
+
+  <div class="orb"></div>
+  <div class="orb"></div>
+  <div class="orb"></div>
+
+  <div class="card">
+    <h1>freeme</h1>
+    <p>Press the button.</p>
+    <button class="press-btn" id="btn">PRESS ME</button>
+  </div>
+
+<script>
+  const btn = document.getElementById('btn');
+
+  btn.addEventListener('click', e => {
+    // sinking animation
+    btn.classList.add('pressed');
+    setTimeout(() => btn.classList.remove('pressed'), 150);
+
+    // ripple from click point
+    const rect = btn.getBoundingClientRect();
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    const size = Math.max(rect.width, rect.height) / 2;
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (e.clientX - rect.left - size/2) + 'px';
+    r.style.top  = (e.clientY - rect.top  - size/2) + 'px';
+    btn.appendChild(r);
+    r.addEventListener('animationend', () => r.remove());
+  });
+</script>
+</body>
+</html>
